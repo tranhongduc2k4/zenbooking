@@ -43,6 +43,7 @@ public class DataInitializer implements CommandLineRunner {
 
         // 1. Tài khoản Bệnh nhân mẫu
         upsertUser("Trần Hồng Đức", "0792275635", "duc.patient@zenbooking.com", defaultPassword, Role.PATIENT, "Bệnh nhân thân thiết");
+        upsertUser("Nguyễn Văn Tài", "0792275638", "tai.patient@zenbooking.com", defaultPassword, Role.PATIENT, "Bệnh nhân thân thiết");
 
         // 2. Tài khoản Admin quản trị viên
         upsertUser("Admin Quản Trị Viên", "0909999999", "admin@zenbooking.com", defaultPassword, Role.ADMIN, "Quản lý phòng khám");

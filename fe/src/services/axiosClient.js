@@ -31,7 +31,11 @@ axiosClient.interceptors.response.use(
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
       localStorage.removeItem('user_role');
-      if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
+      if (
+        window.location.pathname !== '/login' &&
+        window.location.pathname !== '/' &&
+        !window.location.pathname.startsWith('/ai-diagnosis')
+      ) {
         window.location.href = '/login?expired=true';
       }
     }

@@ -207,6 +207,13 @@ const LandingPage = () => {
                   <Calendar size={18} />
                   Đặt lịch khám ngay
                 </Link>
+                <Link
+                  to="/ai-diagnosis"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-base font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-sm transition"
+                >
+                  <Sparkles size={18} />
+                  Chẩn đoán AI tìm bác sĩ
+                </Link>
                 <a
                   href="#services"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-base font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition"

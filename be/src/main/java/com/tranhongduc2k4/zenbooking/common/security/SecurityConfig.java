@@ -51,7 +51,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
+        configuration.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
@@ -80,6 +80,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/services/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/doctors/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/settings").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/schedules/availability").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/schedules/doctors-on-date").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/schedules/roster").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/ai-diagnosis/analyze").permitAll()
+                        .requestMatchers("/api/v1/schedules/**").authenticated()
+                        .requestMatchers("/api/v1/ai-diagnosis/**").authenticated()
                         .requestMatchers("/api/v1/settings/**").authenticated()
                         .requestMatchers("/api/v1/doctors/**").authenticated()
                         .requestMatchers("/api/v1/services/admin/**").authenticated()

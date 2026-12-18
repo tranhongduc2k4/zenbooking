@@ -46,7 +46,14 @@ const LoginPage = () => {
         navigate('/patient-home', { replace: true });
       }
     } catch (error) {
-      const msg = error.response?.data?.message || 'Số điện thoại/Email hoặc mật khẩu không chính xác!';
+      let msg = error.response?.data?.message;
+      if (!msg) {
+        if (error.code === 'ERR_NETWORK' || !error.response) {
+          msg = 'Không thể kết nối đến Backend hoặc bị chặn CORS. Vui lòng mở đúng địa chỉ http://localhost:5173!';
+        } else {
+          msg = 'Số điện thoại/Email hoặc mật khẩu không chính xác!';
+        }
+      }
       setErrorMessage(msg);
     } finally {
       setIsLoading(false);
@@ -176,6 +183,45 @@ const LoginPage = () => {
           >
             Đăng ký ngay
           </Link>
+        </div>
+
+        {/* Tài khoản dùng thử nhanh */}
+        <div className="mt-5 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <p className="text-xs font-semibold text-slate-600 mb-2 text-center">
+            ⚡ Bấm để điền nhanh tài khoản dùng thử:
+          </p>
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({ identifier: '0909999999', password: '123456' });
+                setErrorMessage('');
+              }}
+              className="px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-colors shadow-xs"
+            >
+              🛡️ Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({ identifier: '0988888888', password: '123456' });
+                setErrorMessage('');
+              }}
+              className="px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-colors shadow-xs"
+            >
+              🩺 Bác sĩ
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({ identifier: '0792275635', password: '123456' });
+                setErrorMessage('');
+              }}
+              className="px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-colors shadow-xs"
+            >
+              👤 Bệnh nhân
+            </button>
+          </div>
         </div>
 
         {/* Footer bảo mật chuẩn y tế */}

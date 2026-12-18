@@ -12,15 +12,24 @@ import ServicesManagementPage from './pages/admin/ServicesManagementPage';
 import AppointmentsManagementPage from './pages/admin/AppointmentsManagementPage';
 import PatientsManagementPage from './pages/admin/PatientsManagementPage';
 import DoctorsManagementPage from './pages/admin/DoctorsManagementPage';
+import SchedulesManagementPage from './pages/admin/SchedulesManagementPage';
 import RevenueReportPage from './pages/admin/RevenueReportPage';
 import ClinicSettingsPage from './pages/admin/ClinicSettingsPage';
 import AdminPlaceholderPage from './pages/admin/AdminPlaceholderPage';
+import AiDiagnosisPage from './pages/patient/AiDiagnosisPage';
 import { UserCheck, DollarSign, Settings } from 'lucide-react';
 import { NotificationProvider } from './context/NotificationContext';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import UnauthorizedPage from './pages/error/UnauthorizedPage';
 import ProtectedRoute from './components/ProtectedRoute';
+
+const AiDiagnosisLayoutWrapper = () => {
+  const token = localStorage.getItem('access_token');
+  const role = localStorage.getItem('user_role') || '';
+  const isPatient = token && (role === 'ROLE_PATIENT' || role === 'PATIENT');
+  return isPatient ? <PatientPortalLayout /> : <PatientLayout />;
+};
 
 function App() {
   return (
@@ -30,6 +39,11 @@ function App() {
         {/* 1. Public Routes (Khách vãng lai chưa đăng nhập) */}
         <Route path="/" element={<PatientLayout />}>
           <Route index element={<LandingPage />} />
+        </Route>
+
+        {/* AI Dental Diagnosis (Dùng được cho cả khách vãng lai và bệnh nhân đã đăng nhập) */}
+        <Route element={<AiDiagnosisLayoutWrapper />}>
+          <Route path="/ai-diagnosis" element={<AiDiagnosisPage />} />
         </Route>
 
         {/* Auth Public Routes */}
@@ -54,6 +68,7 @@ function App() {
             <Route path="patients" element={<PatientsManagementPage />} />
             <Route path="services" element={<ServicesManagementPage />} />
             <Route path="doctors" element={<DoctorsManagementPage />} />
+            <Route path="schedules" element={<SchedulesManagementPage />} />
             <Route path="revenue" element={<RevenueReportPage />} />
             <Route path="settings" element={<ClinicSettingsPage />} />
           </Route>

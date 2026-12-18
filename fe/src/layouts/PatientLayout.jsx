@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { Calendar, Phone, Clock, MapPin, Menu, X, Shield, ChevronRight, User, LogOut } from 'lucide-react';
+import { Calendar, Phone, Clock, MapPin, Menu, X, Shield, ChevronRight, User, LogOut, Sparkles } from 'lucide-react';
 import { NotificationBell } from '../components/common/NotificationBell';
 
 const PatientLayout = () => {
@@ -77,6 +77,10 @@ const PatientLayout = () => {
               </a>
               <Link to="/booking" className="hover:text-blue-600 transition-colors">
                 Lịch khám
+              </Link>
+              <Link to="/ai-diagnosis" className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 transition-colors">
+                <Sparkles size={14} />
+                Chẩn đoán AI
               </Link>
               <a href="#about" className="hover:text-blue-600 transition-colors">
                 Về chúng tôi
@@ -165,6 +169,13 @@ const PatientLayout = () => {
               className="block py-2 text-base font-medium text-slate-700 hover:text-blue-600"
             >
               Đặt lịch khám
+            </Link>
+            <Link
+              to="/ai-diagnosis"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-base font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              ✨ Chẩn đoán AI tìm bác sĩ
             </Link>
             <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
               {token ? (

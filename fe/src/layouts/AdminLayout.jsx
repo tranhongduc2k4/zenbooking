@@ -14,6 +14,7 @@ import {
   X, 
   PlusCircle, 
   ExternalLink,
+  CalendarClock,
 } from 'lucide-react';
 import UserAccountDropdown from '../components/UserAccountDropdown';
 import { NotificationBell } from '../components/common/NotificationBell';
@@ -93,6 +94,13 @@ const AdminLayout = () => {
       icon: UserCheck,
       description: 'Nhân sự phòng khám',
       roles: ['ROLE_ADMIN', 'ADMIN']
+    },
+    { 
+      name: 'Lịch làm & Lịch trực', 
+      href: '/admin/schedules', 
+      icon: CalendarClock,
+      description: isDoctor ? 'Ca làm & xin nghỉ' : 'Phân ca & trực cấp cứu',
+      roles: ['ROLE_ADMIN', 'ADMIN', 'ROLE_DOCTOR', 'DOCTOR']
     },
     { 
       name: 'Doanh thu & Báo cáo', 

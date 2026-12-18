@@ -7,7 +7,7 @@ ZenBooking là hệ thống quản lý và đặt lịch khám chuyên biệt d�
 ## 🚀 Công nghệ sử dụng (Tech Stack)
 
 **Backend (RESTful API):**
-- **Framework:** Java Spring Boot 3 (Java 17+)
+- **Framework:** Java Spring Boot 3.5 (Java 25)
 - **ORM:** Spring Data JPA / Hibernate (tự động tạo bảng & migration)
 - **Security:** Spring Security + JWT Authentication (HMAC-SHA256)
 - **Database:** MySQL 8.0 (hỗ trợ Docker Compose hoặc MySQL Server cục bộ)
@@ -44,7 +44,7 @@ ZenBooking/
 ### 0. Yêu cầu môi trường tối thiểu
 Trước khi bắt đầu, máy tính cần cài sẵn:
 1. **Git** (để clone repo)
-2. **Java JDK 17** trở lên (Khuyên dùng OpenJDK 17 hoặc Oracle JDK 17)
+2. **Java JDK 25** (LTS)
 3. **Node.js 18+** & **npm**
 4. **MySQL Database**: Chọn 1 trong 2 cách:
    - *Cách 1 (Khuyên dùng):* Đã cài **Docker Desktop**

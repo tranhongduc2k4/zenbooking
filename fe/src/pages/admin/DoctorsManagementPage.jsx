@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Stethoscope, 
   Search, 
@@ -21,7 +22,8 @@ import {
   LayoutGrid, 
   List, 
   AlertCircle,
-  Lock
+  Lock,
+  CalendarClock
 } from 'lucide-react';
 import { doctorApi } from '../../services/doctorApi';
 
@@ -271,6 +273,14 @@ const DoctorsManagementPage = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            to="/admin/schedules"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition"
+          >
+            <CalendarClock className="w-3.5 h-3.5" />
+            <span>Quản lý Ca & Lịch trực</span>
+          </Link>
+
           <button
             onClick={fetchDoctors}
             disabled={loading}
@@ -524,14 +534,24 @@ const DoctorsManagementPage = () => {
 
               {/* Action buttons */}
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <button
-                  onClick={() => handleOpenDoctorSchedule(doc)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition cursor-pointer"
-                  title="Xem lịch trực & danh sách ca khám"
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Lịch trực ({doc.totalAppointments || 0})</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => handleOpenDoctorSchedule(doc)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition cursor-pointer"
+                    title="Xem danh sách ca khám"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Ca khám ({doc.totalAppointments || 0})</span>
+                  </button>
+                  <Link
+                    to={`/admin/schedules?doctorId=${doc.id}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition"
+                    title="Xếp ca làm & lịch trực"
+                  >
+                    <CalendarClock className="w-3.5 h-3.5" />
+                    <span>Xếp ca</span>
+                  </Link>
+                </div>
 
                 <div className="flex items-center gap-1">
                   <button

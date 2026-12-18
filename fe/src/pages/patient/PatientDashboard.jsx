@@ -59,8 +59,15 @@ const HeroBanner = ({ userName, onRefresh, loading }) => {
           </p>
         </div>
 
-        {/* Right: Refresh action only (No duplicate booking button) */}
+        {/* Right: AI Triage & Refresh actions */}
         <div className="flex items-center gap-2 shrink-0">
+          <Link
+            to="/ai-diagnosis"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-[13px] font-bold text-blue-700 bg-white hover:bg-blue-50 rounded-xl transition-all duration-150 shadow-xs"
+          >
+            <Stethoscope className="w-3.5 h-3.5" />
+            <span>Chẩn đoán AI</span>
+          </Link>
           <button
             type="button"
             onClick={onRefresh}

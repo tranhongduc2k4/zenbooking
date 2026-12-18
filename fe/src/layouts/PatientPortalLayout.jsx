@@ -9,7 +9,8 @@ import {
   Bell,
   Menu,
   X,
-  PhoneCall
+  PhoneCall,
+  Stethoscope
 } from 'lucide-react';
 import UserAccountDropdown from '../components/UserAccountDropdown';
 import { NotificationBell } from '../components/common/NotificationBell';
@@ -40,6 +41,7 @@ const PatientPortalLayout = () => {
 
   const navigation = [
     { name: 'Tổng quan', href: '/patient-home', icon: LayoutDashboard, description: 'Bảng điều khiển cá nhân' },
+    { name: 'Chẩn đoán AI', href: '/ai-diagnosis', icon: Stethoscope, description: 'Sàng lọc & tìm bác sĩ', badge: 'AI' },
     { name: 'Đặt lịch khám', href: '/booking', icon: CalendarPlus, description: 'Đặt lịch nhanh trực tuyến' },
     { name: 'Lịch sử & Hồ sơ', href: '/patient/history', icon: FileText, description: 'Lịch sử khám & y bạ' },
     { name: 'Điểm thưởng', href: '/patient-home#rewards', icon: Sparkles, description: 'ZenZen Rewards' },

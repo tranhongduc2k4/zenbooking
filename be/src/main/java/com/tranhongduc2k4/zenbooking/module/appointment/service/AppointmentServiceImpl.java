@@ -9,6 +9,7 @@ import com.tranhongduc2k4.zenbooking.module.appointment.entity.AppointmentStatus
 import com.tranhongduc2k4.zenbooking.module.appointment.repository.AppointmentRepository;
 import com.tranhongduc2k4.zenbooking.module.catalog.entity.DentalService;
 import com.tranhongduc2k4.zenbooking.module.catalog.repository.DentalServiceRepository;
+import com.tranhongduc2k4.zenbooking.module.schedule.service.DoctorScheduleService;
 import com.tranhongduc2k4.zenbooking.module.user.entity.Role;
 import com.tranhongduc2k4.zenbooking.module.user.entity.User;
 import com.tranhongduc2k4.zenbooking.module.user.repository.UserRepository;
@@ -39,6 +40,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final DentalServiceRepository dentalServiceRepository;
     private final UserRepository userRepository;
+    private final DoctorScheduleService doctorScheduleService;
     private final com.tranhongduc2k4.zenbooking.module.notification.service.NotificationService notificationService;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -47,9 +49,6 @@ public class AppointmentServiceImpl implements AppointmentService {
     public AppointmentResponse bookAppointment(AppointmentBookingRequest request, User currentUser) {
         log.info("Đặt lịch khám mới cho: {} vào ngày {} lúc {}", 
                 request.getPatientName(), request.getAppointmentDate(), request.getAppointmentTime());
-
-        // Kiểm tra ràng buộc thời gian: thời gian đặt > thời gian hiện tại và phải trước tối thiểu 2 giờ
-        validateAppointmentTime(request.getAppointmentDate(), request.getAppointmentTime());
 
         // 1. Kiểm tra ràng buộc thời gian đặt lịch:
         // - Thời gian đặt phải > thời gian hiện tại
@@ -78,30 +77,44 @@ public class AppointmentServiceImpl implements AppointmentService {
             doctor = userRepository.findById(request.getDoctorId()).orElse(null);
         }
 
-        // Kiểm tra xung đột lịch khám: Bác sĩ không thể nhận 2 ca cùng 1 thời điểm
+        // Kiểm tra ca làm việc và xung đột lịch khám: Bác sĩ phải có ca làm việc và không thể nhận 2 ca cùng 1 thời điểm
+        String requestedTime = request.getAppointmentTime().trim();
         if (doctor != null) {
+            if (!doctorScheduleService.isDoctorWorkingAt(doctor.getId(), request.getAppointmentDate(), requestedTime)) {
+                throw new CustomException(HttpStatus.BAD_REQUEST,
+                        "Bác sĩ " + doctor.getFullName() + " không có ca làm việc vào lúc " +
+                        requestedTime + " ngày " + request.getAppointmentDate() +
+                        ". Vui lòng chọn khung giờ khác hoặc đổi bác sĩ!");
+            }
+
             boolean isDoctorBusy = appointmentRepository.existsByDoctorIdAndAppointmentDateAndAppointmentTimeAndStatusIn(
                     doctor.getId(),
                     request.getAppointmentDate(),
-                    request.getAppointmentTime().trim(),
+                    requestedTime,
                     List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)
             );
             if (isDoctorBusy) {
                 throw new CustomException(HttpStatus.BAD_REQUEST,
                         "Bác sĩ " + doctor.getFullName() + " đã có ca khám vào lúc " + 
-                        request.getAppointmentTime().trim() + " ngày " + request.getAppointmentDate() + 
+                        requestedTime + " ngày " + request.getAppointmentDate() + 
                         ". Quý khách vui lòng chọn khung giờ khác hoặc đổi bác sĩ điều trị!");
             }
         } else {
-            long totalDoctors = userRepository.countByRole(Role.DOCTOR);
+            long workingDoctors = doctorScheduleService.countDoctorsWorkingAt(request.getAppointmentDate(), requestedTime);
+            if (workingDoctors == 0) {
+                throw new CustomException(HttpStatus.BAD_REQUEST,
+                        "Hiện không có bác sĩ nào có ca làm việc vào lúc " + requestedTime +
+                        " ngày " + request.getAppointmentDate() + ". Vui lòng chọn khung giờ khác!");
+            }
+
             long bookedDoctorsCount = appointmentRepository.countByAppointmentDateAndAppointmentTimeAndStatusIn(
                     request.getAppointmentDate(),
-                    request.getAppointmentTime().trim(),
+                    requestedTime,
                     List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)
             );
-            if (totalDoctors > 0 && bookedDoctorsCount >= totalDoctors) {
+            if (bookedDoctorsCount >= workingDoctors) {
                 throw new CustomException(HttpStatus.BAD_REQUEST,
-                        "Tất cả các bác sĩ đều đã kín lịch vào lúc " + request.getAppointmentTime().trim() + 
+                        "Tất cả các bác sĩ có ca trực đều đã kín lịch vào lúc " + requestedTime + 
                         " ngày " + request.getAppointmentDate() + ". Quý khách vui lòng chọn khung giờ khác!");
             }
         }
@@ -351,19 +364,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         if (doctorId != null) {
             return appointmentRepository.findBookedTimesByDoctor(doctorId, date);
         } else {
-            long totalDoctors = userRepository.countByRole(Role.DOCTOR);
-            if (totalDoctors == 0) return Collections.emptyList();
-
-            List<Object[]> timeCounts = appointmentRepository.countBookedAppointmentsByTimeOnDate(date);
-            List<String> fullyBookedTimes = new ArrayList<>();
-            for (Object[] row : timeCounts) {
-                String time = (String) row[0];
-                long count = ((Number) row[1]).longValue();
-                if (count >= totalDoctors) {
-                    fullyBookedTimes.add(time);
-                }
-            }
-            return fullyBookedTimes;
+            return doctorScheduleService.getBookingAvailability(null, date).getBookedSlots();
         }
     }
 
